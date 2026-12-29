@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="480" height="480" viewBox="0 0 120 120">
+<title>Image to PDF</title>
+<rect width="120" height="120" fill="#14246b"/>
+<path fill="#fff" d="M12 12h62v50H12z"/>
+<circle cx="28" cy="27" r="7" fill="#ffb43d"/>
+<path fill="#9db8ff" d="M12 62l20-22 14 14 10-10 18 18z"/>
+<path fill="#ffb43d" d="M52 52h38l16 16v42H52z"/>
+<path fill="none" stroke="#14246b" stroke-width="6" d="M63 78h32M63 93h22"/>
+</svg>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="480" height="480" viewBox="0 0 120 120">
+<title>Shape Editor</title>
+<rect width="120" height="120" fill="#3b1248"/>
+<path fill="none" stroke="#ffa45c" stroke-width="4" d="M22 94L44 24M98 26L78 96"/>
+<path fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" d="M22 94C44 24 78 96 98 26"/>
+<circle cx="44" cy="24" r="9" fill="#ffa45c"/>
+<circle cx="78" cy="96" r="9" fill="#ffa45c"/>
+<path fill="#ffe14d" d="M12 84h20v20H12zM88 16h20v20H88z"/>
+</svg>

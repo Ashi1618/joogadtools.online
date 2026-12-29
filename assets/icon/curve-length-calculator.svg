@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="480" height="480" viewBox="0 0 120 120">
+<title>Curve Length Calculator</title>
+<rect width="120" height="120" fill="#0d3b4a"/>
+<path fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" d="M16 62C32 4 66 92 104 20"/>
+<path fill="none" stroke="#ff9a70" stroke-width="8" stroke-linecap="round" d="M38.6 37.600C50 37 62 55 76 50.4"/>
+<circle cx="38" cy="37.5" r="8" fill="#7fe0c0"/>
+<circle cx="76" cy="50.5" r="8" fill="#7fe0c0"/>
+<path fill="#7fe0c0" d="M12 82h96v24H12z"/>
+<path fill="none" stroke="#0d3b4a" stroke-width="4" d="M24 82v12M42 82v8M60 82v12M78 82v8M96 82v12"/>
+</svg>

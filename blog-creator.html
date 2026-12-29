@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="version" content="1.0.0">
+<meta name="robots" content="noindex">
+<title>Blog Creator</title>
+<link rel="icon" type="image/svg+xml" href="assets/icon/blog-creator.svg?v=1.0.0">
+<meta name="description" content="Write, check and publish posts for the JoogadTools blog.">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:ital,wght@0,400..700;1,400..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/kit.css?v=1.0.0">
+<link rel="stylesheet" href="assets/css/blog.css?v=1.0.0">
+<link rel="stylesheet" href="assets/css/blog-creator.css?v=1.0.0">
+</head>
+<body>
+<main class="app maker">
+  <div class="rail" aria-hidden="true"><svg id="rail"></svg></div>
+  <div class="brand"><a class="jt-logo" href="index.html">JoogadTools</a><nav aria-label="Site"><a href="index.html">All tools</a><a href="blog.html">Blog</a></nav></div>
+  <section class="info" aria-label="Blog Creator">
+    <svg class="icon" viewBox="0 0 120 120" aria-hidden="true"><path fill="#fff" d="M16 12h70v96H16z"/><path fill="var(--yellow)" d="M26 24h50v26H26z"/><path fill="none" stroke="var(--ink)" stroke-width="6" d="M26 64h50M26 78h34M26 92h22"/><path fill="var(--coral)" d="M60 86l38-38 14 14-38 38-19 5z"/></svg>
+    <h1>Blog Creator</h1>
+    <p>Write a post, check it and save it to the blog.</p>
+    <div class="acts">
+      <button type="button" class="btn" id="new">New post</button>
+      <button type="button" class="btn" id="posts">All posts</button>
+      <div class="has-menu"><button type="button" class="btn" data-menu="files" aria-expanded="false">Files</button>
+        <div class="pop" id="files" hidden>
+          <button type="button" data-do="import">Open text from Word, Markdown or HTML</button>
+          <button type="button" data-do="html">Download the page (HTML)</button>
+          <button type="button" data-do="md">Download the text (Markdown)</button>
+          <button type="button" data-do="zip">Download everything (ZIP)</button>
+          <button type="button" data-do="backup">Back up all drafts</button>
+          <button type="button" data-do="restore">Restore drafts from a backup</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stage" aria-label="Post"><div class="frame">
+      <div class="edit-bar" role="toolbar" aria-label="Text tools">
+        <div class="set">
+          <button type="button" data-cmd="undo" title="Undo (Ctrl+Z)" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 7 4 12l5 5M4 12h10a6 6 0 0 1 6 6"/></svg></button>
+          <button type="button" data-cmd="redo" title="Redo (Ctrl+Y)" aria-label="Redo"><svg viewBox="0 0 24 24"><path d="m15 7 5 5-5 5M20 12H10a6 6 0 0 0-6 6"/></svg></button>
+        </div>
+        <div class="set">
+          <select id="kind" aria-label="Type of line">
+            <option value="p">Paragraph</option>
+            <option value="h2">Heading</option>
+            <option value="h3">Subheading</option>
+            <option value="h4">Small heading</option>
+            <option value="blockquote">Quote</option>
+            <option value="pre">Code block</option>
+          </select>
+        </div>
+        <div class="set">
+          <button type="button" data-cmd="bold" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button>
+          <button type="button" data-cmd="italic" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button>
+          <button type="button" data-cmd="underline" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button>
+          <button type="button" data-cmd="strikeThrough" title="Strike through" aria-label="Strike through"><s>S</s></button>
+          <button type="button" data-cmd="mark" title="Highlight" aria-label="Highlight"><mark>A</mark></button>
+          <button type="button" data-cmd="code" title="Code" aria-label="Code"><svg viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></button>
+          <button type="button" data-cmd="link" title="Link (Ctrl+K)" aria-label="Link"><svg viewBox="0 0 24 24"><path d="M10 14a4 4 0 0 0 6 .4l3-3a4 4 0 0 0-5.700-5.700l-1.300 1.300M14 10a4 4 0 0 0-6-.4l-3 3a4 4 0 0 0 5.700 5.700l1.300-1.300"/></svg></button>
+          <button type="button" data-cmd="plain" title="Remove styling" aria-label="Remove styling"><svg viewBox="0 0 24 24"><path d="M6 5h12M12 5l-2 14M15 15l5 5M20 15l-5 5"/></svg></button>
+        </div>
+        <div class="set">
+          <button type="button" data-cmd="insertUnorderedList" title="Bullet list" aria-label="Bullet list"><svg viewBox="0 0 24 24"><path d="M9 6h12M9 12h12M9 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg></button>
+          <button type="button" data-cmd="insertOrderedList" title="Numbered list" aria-label="Numbered list"><svg viewBox="0 0 24 24"><path d="M10 6h11M10 12h11M10 18h11M3.500 5 5 4v5M3.500 14.500c0-2 3-2 3 0 0 1-3 2-3 4h3"/></svg></button>
+        </div>
+        <div class="set has-menu">
+          <button type="button" class="word" data-menu="add" aria-expanded="false">Add</button>
+          <div class="pop" id="add" hidden>
+            <button type="button" data-add="image">Picture</button>
+            <button type="button" data-add="table">Table</button>
+            <button type="button" data-add="video">YouTube video</button>
+            <button type="button" data-add="tool">Link card to a tool</button>
+            <button type="button" data-add="button">Button</button>
+            <button type="button" data-add="tip">Tip box</button>
+            <button type="button" data-add="warn">Warning box</button>
+            <button type="button" data-add="note">Note box</button>
+            <button type="button" data-add="faq">Question and answer</button>
+            <button type="button" data-add="hr">Dividing line</button>
+            <button type="button" data-add="icon">Icon</button>
+            <button type="button" data-add="html">HTML</button>
+          </div>
+        </div>
+        <div class="set" id="block" hidden>
+          <button type="button" class="word" data-cmd="edit" hidden>Edit</button>
+          <button type="button" data-cmd="up" title="Move up (Alt+Shift+Up)" aria-label="Move block up"><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button>
+          <button type="button" data-cmd="down" title="Move down (Alt+Shift+Down)" aria-label="Move block down"><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button>
+          <button type="button" data-cmd="remove" title="Delete block" aria-label="Delete block"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+        </div>
+        <div class="set" id="cells" hidden>
+          <button type="button" class="word" data-cmd="row">+ Row</button>
+          <button type="button" class="word" data-cmd="col">+ Column</button>
+          <button type="button" class="word" data-cmd="delrow">− Row</button>
+          <button type="button" class="word" data-cmd="delcol">− Column</button>
+        </div>
+      </div>
+      <div class="sheet" id="sheet">
+        <div class="sheet-head"><textarea id="title" rows="1" placeholder="Post title" aria-label="Post title" maxlength="160"></textarea></div>
+        <button type="button" id="cover-view" hidden aria-label="Change the cover picture"><img alt=""></button>
+        <div id="body" class="article-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Post text" spellcheck="true"></div>
+      </div>
+  </div></section>
+
+  <div class="bar">
+    <button type="button" id="go">Publish</button>
+    <div class="mid"><b id="count"></b><span id="state" role="status">Loading</span></div>
+    <div class="save"><button type="button" id="save">Preview</button></div>
+  </div>
+
+  <div class="upload"><button type="button" class="drop" id="cover-box"><span class="pic"></span><span><b>Cover picture</b><span id="cover-hint">Choose a file or drop it here</span></span></button></div>
+
+  <aside class="tools" aria-label="Post settings">
+      <div class="tabs" role="tablist" aria-label="Post settings">
+        <button type="button" role="tab" id="t-post" aria-controls="p-post" aria-selected="true">Post</button>
+        <button type="button" role="tab" id="t-search" aria-controls="p-search" aria-selected="false" tabindex="-1">Search</button>
+        <button type="button" role="tab" id="t-checks" aria-controls="p-checks" aria-selected="false" tabindex="-1">Checks <span id="todo"></span></button>
+      </div>
+
+      <div role="tabpanel" id="p-post" aria-labelledby="t-post">
+        <button type="button" class="btn" id="cover-make">Make a cover from the title</button>
+        <div class="pair">
+          <button type="button" class="btn" id="cover-link">Use a web link</button>
+          <button type="button" class="btn" id="cover-off" disabled>Remove cover</button>
+        </div>
+        <label class="f"><span class="l">Describe the cover picture</span><input type="text" id="cover-alt"></label>
+        <label class="f"><span class="l">Web address</span><input type="text" id="slug" autocomplete="off" spellcheck="false"><small id="slug-note"></small></label>
+        <div class="pair">
+          <label class="f"><span class="l">Date</span><input type="date" id="date"></label>
+          <label class="f"><span class="l">Language</span><select id="lang"><option value="en">English</option><option value="hi">Hindi</option></select></label>
+        </div>
+        <label class="f"><span class="l">Author</span><input type="text" id="author"></label>
+        <label class="f"><span class="l">Topics, with commas between</span><input type="text" id="tags" placeholder="PDF, Guides"></label>
+        <div class="picks" id="tag-picks"></div>
+        <label class="sw"><input type="checkbox" id="toc"> Contents list at the top</label>
+        <label class="sw"><input type="checkbox" id="share"> Share buttons at the end</label>
+        <label class="sw"><input type="checkbox" id="featured"> Pin as the big post on the blog page</label>
+      </div>
+
+      <div role="tabpanel" id="p-search" aria-labelledby="t-search" hidden>
+        <label class="f"><span class="l">Summary <output id="summary-n"></output></span><textarea id="summary" rows="4"></textarea><small>Shown on blog cards, in Google and when the link is shared</small></label>
+        <button type="button" class="btn" id="summary-auto">Take it from the first paragraph</button>
+        <label class="f"><span class="l">Search title, if different <output id="seoTitle-n"></output></span><input type="text" id="seoTitle"></label>
+        <label class="f"><span class="l">Phrase people will search for</span><input type="text" id="phrase" placeholder="compress pdf on phone"></label>
+        <span class="l">In Google</span>
+        <div class="g" id="g"><span></span><b></b><p></p></div>
+        <span class="l">On the blog page</span>
+        <div id="card"></div>
+      </div>
+
+      <div role="tabpanel" id="p-checks" aria-labelledby="t-checks" hidden>
+        <p id="stats"></p>
+        <ul class="checks" id="checks"></ul>
+        <h2>Outline</h2>
+        <ol class="outline" id="outline"></ol>
+        <h2>Shortcuts</h2>
+        <dl class="keys">
+          <div><dt>Ctrl+K</dt><dd>Link</dd></div>
+          <div><dt>Ctrl+Alt+2, 3, 0</dt><dd>Heading, subheading, paragraph</dd></div>
+          <div><dt>Alt+Up, Down</dt><dd>Pick the block above or below</dd></div>
+          <div><dt>Ctrl+Enter</dt><dd>New paragraph after a box</dd></div>
+          <div><dt>## then space</dt><dd>Heading. Also ###, -, 1. and &gt;</dd></div>
+        </dl>
+      </div>
+  </aside>
+</main>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <form method="dialog" novalidate>
+      <h2 id="dlg-title"></h2>
+      <div id="dlg-body"></div>
+      <p id="dlg-error" role="alert"></p>
+      <div class="foot"><button type="button" class="btn" id="dlg-no">Cancel</button><button type="submit" class="btn go" id="dlg-yes">OK</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="look" aria-label="Preview of the post">
+    <div class="look-bar">
+      <button type="button" class="btn" data-size="" aria-pressed="true">Computer</button>
+      <button type="button" class="btn" data-size="768px" aria-pressed="false">Tablet</button>
+      <button type="button" class="btn" data-size="390px" aria-pressed="false">Phone</button>
+      <button type="button" class="btn go" id="look-no">Close preview</button>
+    </div>
+    <div class="look-in"><iframe id="look-frame" title="Post page" sandbox="allow-same-origin"></iframe></div>
+  </dialog>
+
+  <input type="file" id="pick" hidden>
+<div id="toast" role="status" hidden></div>
+<noscript><p>Blog Creator needs JavaScript.</p></noscript>
+
+<script src="assets/js/icons.js?v=1.0.0"></script>
+<script src="assets/js/blog-data.js?v=1.0.0"></script>
+<script src="assets/js/blog-cards.js?v=1.0.0"></script>
+<script src="assets/js/blog-build.js?v=1.0.0"></script>
+<script src="assets/js/blog-creator.js?v=1.0.0"></script>
+<script src="assets/js/motion.js?v=1.0.0"></script>
+</body>
+</html>

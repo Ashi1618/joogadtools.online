@@ -1,0 +1,11 @@
+/* JoogadTools 1.0.0 */
+header{background:var(--yellow);border-bottom:1px solid var(--line);padding:20px clamp(16px,5vw,72px) clamp(28px,6vw,72px)}
+header h1{margin:0;font-size:clamp(40px,8vw,104px);letter-spacing:-.045em;line-height:.95}
+header p{margin:18px 0 0;font-size:20px;max-width:46ch}
+section{padding:8px clamp(16px,5vw,72px) 20px}
+section ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(330px,100%),1fr));gap:12px}
+section a{display:flex;height:100%;text-decoration:none;border:1px solid var(--ink);color:var(--ink);background:#fff}
+section a svg{width:96px;flex:none;background:var(--ink);align-self:stretch;height:auto;min-height:96px}
+section a span{padding:12px 14px;font-size:15px}
+section a b{display:block;font-size:20px;line-height:1.15;letter-spacing:-.02em;margin-bottom:4px}
+section a:hover{background:var(--yellow)}

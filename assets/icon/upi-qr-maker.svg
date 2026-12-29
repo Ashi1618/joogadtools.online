@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="480" height="480" viewBox="0 0 120 120">
+<title>UPI QR Maker</title>
+<rect width="120" height="120" fill="#0c3550"/>
+<path fill="#fff" d="M24 8h72v104H24z"/>
+<path fill="#6fd8e6" d="M24 8h72v20H24z"/>
+<path fill="#0c3550" d="M36 38h18v18H36zM66 38h18v18H66zM36 66h18v18H36zM66 66h8v8h-8zM76 76h8v8h-8z"/>
+<path fill="#fff" d="M41 43h8v8h-8zM71 43h8v8h-8zM41 71h8v8h-8z"/>
+<path fill="#ffcf3f" d="M24 92h72v20H24z"/>
+</svg>

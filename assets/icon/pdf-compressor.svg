@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="480" height="480" viewBox="0 0 120 120">
+<title>PDF Compressor</title>
+<rect width="120" height="120" fill="#14246b"/>
+<path fill="#fff" d="M28 8h46l20 20v30H28z"/>
+<path fill="#9db8ff" d="M28 62h66v50H28z"/>
+<path fill="none" stroke="#ffb43d" stroke-width="8" d="M61 16v28M48 33l13 13 13-13M61 106V78M48 89l13-13 13 13"/>
+</svg>

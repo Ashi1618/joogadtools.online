@@ -1,0 +1,334 @@
+/* JoogadTools 1.0.0 */
+/* ============================================
+   JoogadTools — site footer (single source).
+   Imported by css/style.css; linked directly by pages with their own design
+   system (CipherArt Studio). Every rule is scoped to .site-footer and the
+   colours are defined on the footer itself, so nothing leaks into a page.
+
+   Idea: the bottom of a blueprint sheet. Tools are sorted into labelled
+   drawers, and the site's facts sit in a ruled "title block", the box an
+   engineer stamps in the corner of every drawing.
+   ============================================ */
+.site-footer {
+  --sf-bg: #0F2036;
+  --sf-bg-2: #0B1728;
+  --sf-cell: #142A45;
+  --sf-line: rgba(154, 174, 202, 0.18);
+  --sf-line-strong: rgba(154, 174, 202, 0.34);
+  --sf-chalk: #EDF2F9;
+  --sf-pencil: #9AAECA;
+  --sf-graphite: #8095B3;
+  --sf-marigold: #FFB627;
+  --sf-rani: #FF5C8A;
+  --sf-ink: #5CC8FF;
+  --sf-blue: #8FB2FF;
+  --sf-green: #3DD68C;
+  --sf-head: 'Bricolage Grotesque', 'Instrument Sans', system-ui, sans-serif;
+
+  position: relative;
+  margin-top: 6rem;
+  padding: 3.5rem 0 2.5rem;
+  color: var(--sf-pencil);
+  background-color: var(--sf-bg);
+  /* fine drafting grid, brightest at the top edge */
+  background-image:
+    linear-gradient(rgba(120, 165, 220, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(120, 165, 220, 0.05) 1px, transparent 1px);
+  background-size: 16px 16px;
+  border-top: 1px solid var(--sf-line);
+  font-family: 'Instrument Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  text-align: left;
+}
+
+/* Marigold / rani / ink tape along the top edge */
+.site-footer::before {
+  content: '';
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(90deg, var(--sf-marigold) 0 58%, var(--sf-rani) 58% 79%, var(--sf-ink) 79% 100%);
+}
+
+.site-footer *,
+.site-footer *::before,
+.site-footer *::after {
+  box-sizing: border-box;
+}
+
+.site-footer .footer-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.site-footer a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.site-footer a:focus-visible,
+.site-footer button:focus-visible {
+  outline: 2px solid var(--sf-marigold);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* ---- Brand strip ---- */
+.site-footer .footer-brand {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px dashed var(--sf-line-strong);
+}
+
+.site-footer .footer-logo {
+  --h: 50px;
+  --ink: var(--sf-marigold);
+  --coral: var(--sf-rani);
+  --rest: var(--sf-chalk);
+}
+
+.site-footer .footer-tagline {
+  margin: 0.75rem 0 0;
+  max-width: 44ch;
+  color: var(--sf-pencil);
+  font-size: 1rem;
+}
+
+.site-footer .footer-top {
+  flex-shrink: 0;
+  padding: 0.55rem 1rem;
+  background: transparent;
+  border: 1px solid var(--sf-line-strong);
+  border-radius: 6px;
+  color: var(--sf-chalk);
+  font: 600 0.875rem/1.2 'Instrument Sans', system-ui, sans-serif;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.site-footer .footer-top:hover {
+  border-color: var(--sf-marigold);
+  background: rgba(255, 182, 39, 0.1);
+}
+
+/* ---- Tool drawers ---- */
+.site-footer .footer-links {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-areas:
+    "images data files secure"
+    "images data money secure";
+  column-gap: 2rem;
+  row-gap: 1.75rem;
+  padding: 2.25rem 0 2.5rem;
+}
+
+.site-footer .footer-drawer--images { grid-area: images; --sf-tag: var(--sf-rani); }
+.site-footer .footer-drawer--data   { grid-area: data;   --sf-tag: var(--sf-ink); }
+.site-footer .footer-drawer--files  { grid-area: files;  --sf-tag: var(--sf-blue); }
+.site-footer .footer-drawer--money  { grid-area: money;  --sf-tag: var(--sf-marigold); }
+.site-footer .footer-drawer--secure { grid-area: secure; --sf-tag: var(--sf-green); }
+
+/* Each drawer opens with a label strip in its category colour */
+.site-footer .footer-drawer-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin: 0 0 0.85rem;
+  padding-top: 0.6rem;
+  border-top: 3px solid var(--sf-tag);
+  font-family: var(--sf-head);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--sf-chalk);
+  letter-spacing: -0.01em;
+}
+
+.site-footer .footer-drawer-count {
+  min-width: 1.6rem;
+  padding: 0 0.35rem;
+  border: 1px solid var(--sf-tag);
+  border-radius: 4px;
+  color: var(--sf-tag);
+  font-family: 'Instrument Sans', system-ui, sans-serif;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.site-footer .footer-drawer-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+
+.site-footer .footer-drawer-list a {
+  position: relative;
+  display: inline-block;
+  padding: 0.2rem 0 0.2rem 0.9rem;
+  color: var(--sf-pencil);
+  font-size: 0.925rem;
+}
+
+/* A small tick in the drawer colour, as on a ruler */
+.site-footer .footer-drawer-list a::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 6px;
+  height: 1px;
+  background: var(--sf-line-strong);
+  transition: width 0.15s ease, background 0.15s ease;
+}
+
+.site-footer .footer-drawer-list a:hover {
+  color: var(--sf-chalk);
+}
+
+.site-footer .footer-drawer-list a:hover::before {
+  width: 10px;
+  height: 2px;
+  margin-top: -0.5px;
+  background: var(--sf-tag);
+}
+
+/* ---- Base: policy links + title block ---- */
+.site-footer .footer-base {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-top: 2rem;
+  border-top: 1px dashed var(--sf-line-strong);
+}
+
+.site-footer .footer-policy-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+}
+
+.site-footer .footer-policy-links a {
+  color: var(--sf-chalk);
+  font-size: 0.925rem;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--sf-line-strong);
+  text-underline-offset: 4px;
+}
+
+.site-footer .footer-policy-links a:hover {
+  color: var(--sf-marigold);
+  text-decoration-color: var(--sf-marigold);
+}
+
+/* The title block: a ruled table with a heavier outer frame, like a drawing stamp.
+   The 1px grid gap shows the background through as the inner rules. */
+.site-footer .footer-titleblock {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(7.5rem, auto));
+  gap: 1px;
+  margin: 0;
+  border: 2px solid var(--sf-pencil);
+  background: var(--sf-line-strong);
+  flex-shrink: 0;
+}
+
+.site-footer .footer-tb-cell {
+  padding: 0.45rem 0.9rem 0.5rem;
+  background: var(--sf-bg-2);
+}
+
+.site-footer .footer-tb-cell--wide { grid-column: span 2; }
+.site-footer .footer-tb-cell dt {
+  margin: 0;
+  color: var(--sf-graphite);
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.site-footer .footer-tb-cell dd {
+  margin: 0.1rem 0 0;
+  color: var(--sf-chalk);
+  font-family: var(--sf-head);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.site-footer .footer-tb-cell--stamp {
+  background: var(--sf-marigold);
+}
+
+.site-footer .footer-tb-cell--stamp dt,
+.site-footer .footer-tb-cell--stamp dd {
+  color: var(--sf-bg-2);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 960px) {
+  .site-footer .footer-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "images data"
+      "files money"
+      "secure secure";
+  }
+
+  .site-footer .footer-drawer--secure .footer-drawer-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .site-footer .footer-base {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .site-footer .footer-policy-links {
+    max-width: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .site-footer {
+    padding-top: 2.75rem;
+  }
+
+  .site-footer .footer-brand {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .site-footer .footer-links {
+    column-gap: 1.25rem;
+  }
+
+  .site-footer .footer-drawer-list a {
+    font-size: 0.875rem;
+  }
+
+  .site-footer .footer-titleblock {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-footer *,
+  .site-footer *::before {
+    transition: none !important;
+  }
+}
