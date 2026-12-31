@@ -1,0 +1,9 @@
+/* JoogadTools 1.0.0 */
+.sheets{position:absolute;inset:0;overflow:auto;padding:18px}
+.frame .sheets canvas{position:static;display:block;width:100%;max-width:760px;height:auto;margin:0 auto 18px;border:1px solid var(--line);background:#fff}
+.line-item{border:1px solid var(--edge);border-radius:7px;padding:10px;margin-bottom:10px}
+.line-item .field{margin-bottom:8px}.line-item .field>span{font-size:14px;margin-bottom:3px}
+.line-item header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-weight:700}
+.line-item header button{border:0;background:none;min-height:32px;padding:0 4px;text-decoration:underline;text-underline-offset:3px}
+#tips{margin:0;padding:0;list-style:none}#tips li{margin-bottom:6px;padding:8px 10px;border-radius:6px;background:var(--tint);font-size:15px}#tips li.bad{background:var(--coral)}
+textarea{min-height:64px}
