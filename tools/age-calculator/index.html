@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en" data-family="money">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="version" content="1.0.0">
+  <!-- [F-20] Content-Security-Policy. Tool pages previously had none.
+       script-src carries no 'unsafe-inline': all inline scripts and on* handlers
+       were moved to external files so this policy is actually enforceable. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; object-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval' https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net https://www.googletagmanager.com https://www.google-analytics.com https://analytics.ahrefs.com https://*.monetag.com https://n6wxm.com https://omg10.com https://*.googleadservices.com https://pagead2.googlesyndication.com https://googleads.g.doubleclick.net https://*.rtmark.net https://ldrws.com https://tzegilo.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; img-src 'self' data: blob: https:; font-src 'self' data: https://fonts.gstatic.com; connect-src 'self' blob: data: https://cdnjs.cloudflare.com https://unpkg.com https://cdn.jsdelivr.net https://generativelanguage.googleapis.com https://nominatim.openstreetmap.org https://huggingface.co https://cdn-lfs.huggingface.co https://cdn-lfs-us-1.hf.co https://staticimgly.com https://www.google-analytics.com https://region1.google-analytics.com https://analytics.ahrefs.com https://www.googletagmanager.com https://www.google.com https://ad.doubleclick.net https://*.monetag.com https://*.rtmark.net https://ldrws.com https://fleraprt.com; frame-src 'self' https://*.monetag.com https://googleads.g.doubleclick.net https://tpc.googlesyndication.com; worker-src 'self' blob:; media-src 'self' blob: data:; manifest-src 'self'; form-action 'self'; upgrade-insecure-requests;">
+  <title>Age Calculator — Know Your Exact Age | JoogadTools</title>
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="JoogadTools">
+  <meta property="og:title" content="Age Calculator — Know Your Exact Age | JoogadTools">
+  <meta property="og:description" content="Free age calculator. Your exact age in years, months and days, plus birthday countdown, zodiac sign and life statistics. Runs in your browser.">
+  <meta property="og:url" content="https://joogadtools.online/tools/age-calculator/index.html">
+  <meta property="og:image" content="https://joogadtools.online/assets/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JoogadTools: 41 free tools in your browser">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Age Calculator — Know Your Exact Age | JoogadTools">
+  <meta name="twitter:description" content="Free age calculator. Your exact age in years, months and days, plus birthday countdown, zodiac sign and life statistics. Runs in your browser.">
+  <meta name="twitter:image" content="https://joogadtools.online/assets/og-cover.jpg">
+  <meta name="description" content="Free age calculator. Your exact age in years, months and days, plus birthday countdown, zodiac sign and life statistics. Runs in your browser.">
+  <meta name="keywords" content="age calculator, birthday calculator, date of birth, zodiac sign, life stats, birthday countdown, exact age">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' fill='%231f3d12'/%3E%3Cpath fill='%23c8ec5a' d='M18 62h84v44H18z'/%3E%3Cpath fill='%23fff' d='M18 62h84v14c-10 12-18 0-28 4s-18 12-28 2-18 4-28-4z'/%3E%3Cpath stroke='%23fff' stroke-width='8' d='M38 60V36M60 60V36M82 60V36'/%3E%3Cpath fill='%23ff9ccb' d='M38 12c8 10 8 18 0 20-8-2-8-10 0-20zM60 12c8 10 8 18 0 20-8-2-8-10 0-20zM82 12c8 10 8 18 0 20-8-2-8-10 0-20z'/%3E%3C/svg%3E">
+  <link rel="canonical" href="https://joogadtools.online/tools/age-calculator/index.html">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Age Calculator",
+    "url": "https://joogadtools.online/tools/age-calculator/index.html",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "All",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "100% Free & Secure Client-side tools."
+  }
+  </script>
+
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is the Age Calculator free to use?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes, the Age Calculator is completely free. There are no hidden fees, subscriptions, or limits on how much you can use it."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to upload my data to use the Age Calculator?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. All processing for this tool happens entirely within your web browser (client-side), so your data and files never reach our servers — we do not operate one that could receive them. Note that the site itself uses analytics and advertising cookies, which is how it stays free; our Privacy Policy lists every provider."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are the key features of the Age Calculator?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Calculate your exact age, birthday countdown, and life statistics offline. It is designed to be fast and highly reliable without requiring any sign-ups."
+      }
+    }
+  ]
+}
+  </script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://joogadtools.online/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Tools",
+        "item": "https://joogadtools.online/#tools"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Age Calculator",
+        "item": "https://joogadtools.online/tools/age-calculator/index.html"
+      }
+    ]
+  }
+  </script>
+  <meta name="theme-color" content="#c8ec5a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../../assets/css/footer.css?v=1.0.0">
+  <link rel="stylesheet" href="../../assets/css/tool-kit.css?v=1.0.0">
+  <link rel="stylesheet" href="style.css?v=1.0.0">
+</head>
+<body>
+  <main class="app tall">
+    <div class="rail" aria-hidden="true"><svg id="rail"></svg></div>
+    <div class="brand"><a class="jt-logo" href="../../index.html">JoogadTools</a><nav aria-label="Site"><a href="../../index.html#tools">All tools</a><a href="../../blog.html">Blog</a><a href="#about">Help</a></nav></div>
+    <section class="info" aria-label="Tool"><svg class="icon" viewBox="0 0 120 120" aria-hidden="true"><path fill="var(--yellow)" d="M18 62h84v44H18z"/><path fill="#fff" d="M18 62h84v14c-10 12-18 0-28 4s-18 12-28 2-18 4-28-4z"/><path stroke="#fff" stroke-width="8" d="M38 60V36M60 60V36M82 60V36"/><path fill="var(--coral)" d="M38 12c8 10 8 18 0 20-8-2-8-10 0-20zM60 12c8 10 8 18 0 20-8-2-8-10 0-20zM82 12c8 10 8 18 0 20-8-2-8-10 0-20z"/></svg><h1>Age Calculator</h1><p><span>Your exact age</span> <span>in years, months</span> <span>and days</span></p></section>
+    <section class="stage" aria-label="Preview"><div class="frame" id="frame"><noscript><p class="empty">Turn on JavaScript to use this tool.</p></noscript></div></section>
+    <div class="bar">
+      <button type="button" id="go">Start</button>
+      <div class="mid"><label class="sw">Live update <input type="checkbox" id="live" checked></label><span id="state"></span></div>
+      <div class="save"><button type="button" id="save" aria-expanded="false" aria-controls="menu">Save</button><div class="menu" id="menu" hidden></div></div>
+    </div>
+    <section class="upload" id="upbox" aria-label="Upload"></section>
+    <form class="tools" id="tools" aria-label="Tools"></form>
+  </main>
+  <div id="toast" role="status" hidden></div>
+
+  <div class="about" id="about">
+  <section class="tool-article" aria-label="About this tool">
+  <p class="article-lead">Find your exact age in years, months and days from your date of birth, plus a countdown to your next birthday, your zodiac sign, and a few fun life statistics.</p>
+  <h2>Exact age, not just years</h2>
+  <p>“How old are you” usually gets a round number, but the precise answer — years, months and days — matters for forms, eligibility dates and simple curiosity. This calculator works it out from your date of birth to today, accounting for the different lengths of months and for leap years.</p>
+  <h2>How to use it</h2>
+  <ol><li>Enter your date of birth.</li><li>Read your exact age broken down into years, months and days.</li><li>See how many days remain until your next birthday, your zodiac sign, and your total days, hours and more.</li></ol>
+  <h3>How the calculation handles the awkward cases</h3>
+  <ul><li>Months have different lengths, so the day count is worked out calendar-aware rather than assuming 30 days.</li><li>Leap years are accounted for, so a 29 February birthday is handled correctly.</li><li>The result is based on today's date on your device.</li></ul>
+  <div class="article-note"><p>Everything is calculated in your browser from the date you enter — nothing is stored or sent anywhere.</p></div>
+  </section>
+
+  <section class="faq-section" id="faq">
+    <div class="faq-header">
+      <h2>Frequently Asked Questions</h2>
+      <p>Find answers to common questions about this tool and our platform.</p>
+    </div>
+    <div class="faq-list">
+
+      <details class="faq-item" open>
+        <summary class="faq-question">Is the Age Calculator free to use?</summary>
+        <div class="faq-answer">
+          <p>Yes, the Age Calculator is completely free. There are no hidden fees, subscriptions, or limits on how much you can use it.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" >
+        <summary class="faq-question">Do I need to upload my data to use the Age Calculator?</summary>
+        <div class="faq-answer">
+          <p>No. All processing for this tool happens entirely within your web browser (client-side), so your data and files never reach our servers — we do not operate one that could receive them. Note that the site itself uses analytics and advertising cookies, which is how it stays free; our Privacy Policy lists every provider.</p>
+        </div>
+      </details>
+
+      <details class="faq-item" >
+        <summary class="faq-question">What are the key features of the Age Calculator?</summary>
+        <div class="faq-answer">
+          <p>Calculate your exact age, birthday countdown, and life statistics offline. It is designed to be fast and highly reliable without requiring any sign-ups.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+  </div>
+
+  <script src="../../assets/js/common.js?v=1.0.0"></script>
+  <script src="../../assets/js/footer-init.js?v=1.0.0" data-base="../../"></script>
+  <script src="../../assets/js/tool-kit.js?v=1.0.0"></script>
+  <script src="script.js?v=1.0.0"></script>
+  <script src="../../assets/js/motion.js?v=1.0.0"></script>
+</body>
+</html>
