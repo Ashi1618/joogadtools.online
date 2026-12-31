@@ -1,0 +1,23 @@
+/* JoogadTools 1.0.0 */
+/* Password Generator. Layout, controls and saving come from js/tool-kit.js. */
+(() => {
+'use strict';
+const {$, clamp, esc, num, R, SEG, CHK, SEL, say, dl, copy, randInt, JT} = JTKit;
+{
+const WORDS = 'amber anchor apple arrow autumn bamboo banjo basket beacon bicycle blanket bottle bridge bronze bucket butter button cabin cactus camera candle canvas carbon castle cement cherry cinema circle clover cobalt coffee comet copper coral cotton cradle crayon cricket crystal curtain cushion dancer desert diamond dinner dolphin dragon drawer drizzle eagle earth echo elbow ember engine falcon feather fiddle filter finger flame flute forest fossil fountain galaxy garden garlic ginger glacier globe goblet granite guitar hammer harbor harvest hazel helmet honey horizon iceberg igloo indigo insect island ivory jacket jasmine jigsaw jungle kettle kitten ladder lagoon lantern laptop lemon lily linen lizard lotus magnet mango maple marble market meadow melon mirror monsoon mosaic motor mountain muffin museum napkin nectar needle nickel noodle notebook nutmeg ocean olive onion orange orbit orchid otter oyster paddle palace panda paper parrot pebble pencil pepper picnic pillow pirate planet plasma pocket pollen poppy potato prism pumpkin puzzle quartz quiver rabbit radar rainbow raven ribbon river robin rocket saddle saffron salad sandal satin scooter shadow shelter signal silver sketch socket spider spiral spring squirrel stable statue sunset swallow tablet teapot temple thunder ticket tiger timber tomato topaz tractor trumpet tulip tunnel turtle umbrella valley vanilla velvet village violet violin volcano wagon walnut water whistle willow window winter wizard yellow yogurt zebra zipper'.split(' '); let list = [];
+const sets = v => [[v.up, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'], [v.low, 'abcdefghijklmnopqrstuvwxyz'], [v.dig, '0123456789'], [v.sym, '!@#$%^&*()-_=+[]{};:,.?']].filter(s => s[0]).map(s => [...s[1]].filter(c => !v.amb || !'0OIl1|'.includes(c)));
+const one = v => { if (v.kind === 'phrase') { const w = Array.from({length: v.words}, () => { const x = WORDS[randInt(WORDS.length)]; return v.cap ? x[0].toUpperCase() + x.slice(1) : x; }); if (v.numb) w.push(String(10 + randInt(90))); return w.join(v.sep); } const s = sets(v), all = s.flat(); for (;;) { const p = Array.from({length: v.len}, () => all[randInt(all.length)]); if (s.every(q => p.some(c => q.includes(c)))) return p.join(''); } };
+JT({
+  family: 'secret', random: true,
+  top: '<b style="font-size:20px">Made on your device</b><span style="font-size:15px">Nothing is sent or stored. Copy it before you leave.</span>',
+  stage: '<div class="doc" id="doc"></div>',
+  tools: [['Type', SEG('kind', [['pass', 'Password'], ['phrase', 'Passphrase']])], ['Password', R('len', 'Length', 4, 128, 18), CHK('up', 'Capital letters', true), CHK('low', 'Small letters', true), CHK('dig', 'Numbers', true), CHK('sym', 'Symbols', true), CHK('amb', 'Skip look-alikes, 0 O I l 1', true)], ['Passphrase', R('words', 'Words', 3, 10, 5), SEL('sep', 'Between words', [['-', 'Hyphen'], ['.', 'Dot'], ['_', 'Underscore'], [' ', 'Space'], ['#', 'Hash sign']]), CHK('cap', 'Start with capitals', true), CHK('numb', 'Add a number', true)], ['How many', R('n', 'Passwords', 1, 20, 1)]],
+  sync(v) { const f = document.querySelectorAll('#tools fieldset'); f[1].hidden = v.kind === 'phrase'; f[2].hidden = v.kind !== 'phrase'; },
+  make(v) {
+    if (v.kind === 'pass' && !sets(v).length) throw new Error('Turn on at least one type of character.'); list = Array.from({length: v.n}, () => one(v)); const bits = v.kind === 'phrase' ? v.words * Math.log2(WORDS.length) + (v.numb ? Math.log2(90) : 0) : v.len * Math.log2(sets(v).flat().length), sec = 2 ** (bits - 1) / 1e11, t = sec < 60 ? 'under a minute' : sec < 86400 ? 'under a day' : sec < 31557600 ? `about ${num(sec / 86400)} days` : sec < 3.15576e10 ? `about ${num(sec / 31557600)} years` : 'more than 1,000 years', word = bits < 45 ? 'Weak' : bits < 65 ? 'Fair' : bits < 90 ? 'Strong' : 'Very strong';
+    $('doc').innerHTML = `${v.n === 1 ? `<p class="hero" style="font-size:clamp(28px,4.800vw,66px);letter-spacing:0;word-break:break-all">${esc(list[0])}</p>` : `<ul class="list" style="margin:0">${list.map(p => `<li><span class="mono">${esc(p)}</span></li>`).join('')}</ul>`}<div class="split" role="img" aria-label="${word}"><i style="width:${Math.min(100, bits / 1.28)}%"></i><i style="flex:1;background:var(--tint)"></i></div><p class="say"><b>${word}.</b> A fast computer trying 100 billion guesses a second would need ${t}.</p>`; jt.state(`${word}, ${Math.round(bits)} bits`);
+  },
+  save: [['Copy', '', () => copy(list.join('\n'))], ['Text file', 'TXT', () => dl(list.join('\r\n'), 'passwords.txt')]]
+});
+}
+})();
