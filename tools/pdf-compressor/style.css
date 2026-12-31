@@ -1,0 +1,10 @@
+/* JoogadTools 1.0.0 */
+.bench{position:absolute;inset:0;display:grid;grid-template:auto minmax(0,1fr)/1fr 1fr}
+.told{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:12px 14px;border-bottom:1px solid var(--line);background:#fff}
+.told b{flex:1 1 200px;font-size:20px;line-height:1.2;letter-spacing:-.02em}
+.flip{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.told .btn{width:auto;margin:0;min-height:40px}.told .btn:disabled{opacity:.4;cursor:default}
+.side{display:flex;flex-direction:column}.side+.side{border-left:1px solid var(--line)}
+.side p{margin:0;padding:8px 14px;font-size:15px;font-weight:600}
+.side div{flex:1;overflow:auto;padding:0 14px 14px}
+.frame .side canvas{position:static;display:block;width:100%;height:auto;border:1px solid var(--line);background:#fff}

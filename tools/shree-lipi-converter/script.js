@@ -1,0 +1,142 @@
+/* JoogadTools 1.0.0 */
+const SAMPLE = 'नमस्ते! यह लाइन Unicode में है।\nHkkjr esjk ns\'k gSA ;g ykbu d`fr nso esa gSA\nAapka form kal tak mil jayega.\nOffice time: 10 am to 6 pm', STORE = 'jt-lipi-words', NAMES = {shree: 'Shree-Lipi', kruti: 'Kruti Dev', unicode: 'Unicode'}, TAILS = {shree: 'shreelipi', kruti: 'krutidev', unicode: 'unicode'};
+const OFFICE = {docx: convertDocx, xlsx: convertXlsx, pptx: convertPptx, svg: convertSvg, lipi: convertLipi}, KIND = {docx: 'Word', xlsx: 'Excel', pptx: 'PowerPoint', svg: 'SVG', lipi: 'Design text'}, READS = new Set(['from', 'read', 'lang', 'clean', 'straight']), ext = n => (n.match(/\.([^.]+)$/) || [])[1]?.toLowerCase() || '';
+let source = null, loading = null, lines = [], intact = false, doubts = [], before = SAMPLE, current = -1, batch = null, shown = null, ear = null; const fontReady = {};
+const store = v => { try { if (v === undefined) return localStorage.getItem(STORE) || ''; v.trim() ? localStorage.setItem(STORE, v) : localStorage.removeItem(STORE); } catch { } return ''; };
+
+/* The word list and find and replace, as one function that works on Unicode text */
+function fixer(v) {
+  const rules = v.words.split('\n').map(l => l.match(/^\s*(.+?)\s*=\s*(.*?)\s*$/)).filter(Boolean).map(m => [m[1], m[2], true]); if (v.find.trim()) rules.push([v.find.trim(), v.repl.trim(), v.whole]);
+  const list = rules.map(([a, b, whole]) => [new RegExp((whole ? '(?<![\\p{L}\\p{M}\\p{N}])' : '') + a.normalize('NFC').replace(/[.*+?^$()|[\]{}\\]/g, '\\$&').replace(/\s+/g, '\\s+') + (whole ? '(?![\\p{L}\\p{M}\\p{N}])' : ''), 'giu'), b]); const f = t => { for (const [re, b] of list) t = t.replace(re, () => { f.count++; return b; }); return t; }; f.count = 0; return f;
+}
+const fontName = v => ({shree: v.font.trim() || 'SHREE-DEV7-0709', kruti: v.kfont.trim() || 'Kruti Dev 010', unicode: v.unifont.trim() || 'Nirmala UI'})[v.to];
+const opts = v => ({to: v.to, from: v.from, hing: v.hing, digits: v.digits, scale: v.scale, points: v.points, read: v.read, lang: v.lang, clean: v.clean, straight: v.straight, fix: fixer(v), font: fontName(v), english: v.english.trim() || 'Arial'});
+const found = r => { const l = [r.kruti ? 'Kruti Dev' : '', r.shree ? 'Shree-Lipi' : ''].filter(Boolean).join(' and '); return l ? l + ' text found by its font.' : ''; };
+const warn = s => s?.size ? 'Not converted: ' + [...s].slice(0, 3).join(', ') + ' uses a different key layout.' : '';
+
+/* Reads one file. Office files give text and stay whole; PDFs and pictures give text only. */
+async function extract(file, o, cut) {
+  const n = file.name, e = ext(n), name = base(n); if (/^(doc|xls|ppt)$/.test(e)) throw new Error('Old .' + e + ' files cannot be read here. Open it in Office and save it as .' + e + 'x.');
+  if (/^(cdr|eps)$/.test(e)) throw new Error('A browser cannot open .' + e + ' files. Export the drawing as SVG with text kept as text, and add that file.');
+  const bytes = async () => new Uint8Array(await file.arrayBuffer()), out = {file, name, kind: 'text', doubts: [], pages: [], clean: e !== 'txt', cut};
+  if (file.type.startsWith('image/') && e !== 'svg') {
+    let c = await readImage(file); if (cut) { const [x, y, w, h] = cut, b = newCanvas(w * c.width, h * c.height); b.getContext('2d').drawImage(c, x * c.width, y * c.height, b.width, b.height, 0, 0, b.width, b.height); c = b; }
+    if (!batch) thumb(c); const k = Math.min(3, Math.max(1, 1800 / c.width)), b = newCanvas(c.width * k, c.height * k), g = b.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(c, 0, 0, b.width, b.height); jt.state('Cleaning the photo'); const t = tidyScan(b, o); await keepPage(t, out.pages); const r = await ocr(t, 'Reading,', {lang: o.lang}), u = unmark(r.text, r.list.map(d => ({...d, page: 0})));
+    Object.assign(out, u, {picture: true, note: 'Read from a picture, ' + Math.round(r.sure) + '% sure.'});
+  } else if (OFFICE[e]) { const b = await bytes(), r = await OFFICE[e](b, o); Object.assign(out, {bytes: b, kind: e, text: r.text, note: [found(r), e === 'lipi' ? 'Save this file, then run step 2 in your drawing. Correct words with the word list, not in the box.' : KIND[e] + ' file keeps its layout, unless you edit the text here.', r.skipped ? r.skipped + ' formula or heading cells need a look in Excel.' : '', warn(r.other)].join(' ')}); }
+  else if (e === 'pdf' || e === 'ai') { const b = await bytes(); if (e === 'ai' && new TextDecoder('latin1').decode(b.subarray(0, 5)) !== '%PDF-') throw new Error('This .ai file was saved without PDF support. Export it as SVG with text kept as text, and add that file.'); const r = await readPdf(b, o); Object.assign(out, {bytes: b, text: r.text, doubts: r.doubts, pages: r.pages, pdf: true, note: [e === 'ai' ? 'Only the text is read from an .ai file. To keep the design, add it as an SVG.' : '', found(r), r.scanned ? r.scanned + ' of ' + r.count + ' pages read from the picture.' : r.fixed ? 'The Hindi inside this PDF is broken, so ' + r.fixed + (r.fixed === 1 ? ' piece was' : ' pieces were') + ' read from the picture.' : 'If Hindi letters look broken, choose “Always read the picture”.', warn(r.other)].join(' ')}); }
+  else if (e === 'txt') out.text = new TextDecoder().decode(await bytes()); else throw new Error('Choose a Word, Excel, PowerPoint, PDF, SVG, AI, photo or .txt file.');
+  out.text = out.text.replace(/\r\n?/g, '\n'); if (!out.text.trim()) throw new Error('No text found in this file. Try a clearer scan.'); return out;
+}
+function show(x) { if (source && source !== x && !batch) source.pages.forEach(p => URL.revokeObjectURL(p.url)); source = x; $('text').value = before = x.text; doubts = x.doubts.map(d => ({...d})); current = -1; $('note').textContent = (x.note || '').trim(); paint(); drawPages(); if (!canCompare()) document.querySelector('input[name=view][value=text]').checked = true; }
+function load(file, cut) { const job = loading = (async () => { $('go').disabled = true; try { const x = await extract(file, opts(jt.values()), cut); if (loading === job) show(x); } finally { if (loading === job) loading = null; $('go').disabled = false; } })(); return job; }
+const edited = () => !source || $('text').value !== source.text, canCompare = () => !!source && (source.picture || source.pdf);
+async function take(list) {
+  stopEar(); shown = null; if (list.length === 1) { const was = batch; batch = null; try { await load(list[0]); } catch (e) { batch = was; throw e; } return; }
+  if (list.length > 60) throw new Error('Choose up to 60 files at a time.'); source = null; doubts = []; batch = list.map(file => ({file}));
+}
+
+/* Unsure words: yellow behind the text, kept in place while the text is edited */
+function paint() {
+  const t = $('text').value; let at = 0, h = ''; doubts.forEach((d, i) => { h += esc(t.slice(at, d.start)) + '<mark class="' + (i === current ? 'on' : '') + '">' + esc(t.slice(d.start, d.end)) + '</mark>'; at = d.end; }); $('marks').innerHTML = h + esc(t.slice(at)) + '\n'; $('marks').scrollTop = $('text').scrollTop;
+  $('text-n').textContent = doubts.length ? doubts.length + (doubts.length === 1 ? ' unsure word' : ' unsure words') : ''; $('next').disabled = !doubts.length; $('right').disabled = current < 0; $('checkhint').textContent = doubts.length ? 'Yellow words may be misread. Numbers are marked more often, because a wrong number is easy to miss.' : canCompare() ? 'No unsure words left. Still check names and numbers.' : 'Scans and photos mark unsure words in yellow here.';
+}
+function typed() { const t = $('text').value, n = Math.min(t.length, before.length); let a = 0, b = 0; while (a < n && t[a] === before[a]) a++; while (b < n - a && t[t.length - 1 - b] === before[before.length - 1 - b]) b++; const end = before.length - b, move = t.length - before.length; doubts = doubts.filter(d => d.end < a || d.start > end || d.end === a && a === end && /\s/.test(t[a] || ' ') || d.start === end && a === end && /\s/.test(t[a + move - 1] || ' ')).map(d => d.start >= end ? {...d, start: d.start + move, end: d.end + move} : d); before = t; current = -1; paint(); box(); }
+function box() { document.querySelectorAll('#pages i:not(.cut)').forEach(x => x.remove()); const d = doubts[current], f = d && $('pages').children[d.page]; if (!f || !d.box) return; const m = document.createElement('i'), [x0, y0, x1, y1] = d.box; m.style.cssText = 'left:calc(' + x0 * 100 + '% - 5px);top:calc(' + y0 * 100 + '% - 5px);width:calc(' + (x1 - x0) * 100 + '% + 10px);height:calc(' + (y1 - y0) * 100 + '% + 10px)'; f.append(m); $('pages').scrollTo({top: f.offsetTop + y0 * f.clientHeight - $('pages').clientHeight / 2, left: (x0 + x1) / 2 * f.clientWidth - $('pages').clientWidth / 2}); }
+function goTo(i) { current = doubts.length ? i % doubts.length : -1; paint(); const m = $('marks').querySelector('.on'); if (m) { const t = $('text'), d = doubts[current]; t.focus({preventScroll: true}); t.setSelectionRange(d.start, d.end); t.scrollTop = $('marks').scrollTop = m.offsetTop - t.clientHeight / 2; } box(); }
+
+/* Page beside the text */
+function drawPages() { $('pages').replaceChildren(...(source?.pages || []).map((p, i) => { const f = document.createElement('figure'), m = new Image(p.w, p.h); m.alt = 'Page ' + (i + 1); m.draggable = false; m.src = p.url; f.append(m); return f; })); $('crop').hidden = !source?.picture; $('crop').textContent = source?.whole ? 'Full page' : 'Crop'; box(); }
+async function compare(on) { $('panes').classList.toggle('scan', on); $('scan').hidden = !on; if (on && source.pdf && !source.pages.length) { const s = source; await pdfPages(s.bytes, s.pages); if (s === source) drawPages(); } else if (on) box(); }
+function cropper() {
+  let from = null, fig, m; const at = e => { const r = fig.getBoundingClientRect(); return [clamp((e.clientX - r.left) / r.width, 0, 1), clamp((e.clientY - r.top) / r.height, 0, 1)]; }, rect = e => { const [x, y] = at(e); return [Math.min(x, from[0]), Math.min(y, from[1]), Math.abs(x - from[0]), Math.abs(y - from[1])]; };
+  $('pages').onpointerdown = e => { fig = e.target.closest('figure'); if (!$('pages').classList.contains('crop') || !fig) return; from = at(e); m = document.createElement('i'); m.className = 'cut'; fig.append(m); $('pages').setPointerCapture(e.pointerId); };
+  $('pages').onpointermove = e => { if (!from) return; const [x, y, w, h] = rect(e); m.style.cssText = 'left:' + x * 100 + '%;top:' + y * 100 + '%;width:' + w * 100 + '%;height:' + h * 100 + '%'; };
+  $('pages').onpointerup = async e => { if (!from) return; const [x, y, w, h] = rect(e); from = null; m.remove(); if (w < .03 || h < .02) return; cropOff(); try { const img = fig.querySelector('img'), c = newCanvas(w * img.naturalWidth, h * img.naturalHeight); c.getContext('2d').drawImage(img, x * img.naturalWidth, y * img.naturalHeight, c.width, c.height, 0, 0, c.width, c.height); const name = source.file.name, whole = source.whole || source.file; await load(new File([await toBlob(c)], name, {type: 'image/png'})); source.whole = whole; drawPages(); jt.changed(); } catch (x) { say(x.message); } };
+  $('pages').onpointercancel = () => { from = null; m?.remove(); };
+}
+function cropOff() { $('pages').classList.remove('crop'); $('crop').setAttribute('aria-pressed', 'false'); }
+
+/* Speaking */
+function stopEar() { ear?.stop(); }
+function listen() {
+  if (ear) return stopEar(); const Ear = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Ear) return say('This browser cannot listen. Use Chrome or Edge.');
+  const t = $('text'); let at = t.selectionStart ?? t.value.length, len = 0; ear = new Ear(); ear.lang = {hin: 'hi-IN', mar: 'mr-IN', san: 'sa-IN'}[jt.values().lang]; ear.continuous = true; ear.interimResults = true; let done = 0;
+  const put = (x, fin) => { const gap = at && !/\s$/.test(t.value.slice(0, at)) ? ' ' : '', y = gap + x.trim(); t.setRangeText(y, at, at + len, 'end'); len = y.length; if (fin) { at += len; len = 0; } t.dispatchEvent(new Event('input', {bubbles: true})); };
+  ear.onresult = e => { for (let i = Math.max(done, e.resultIndex); i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) { put(r[0].transcript, true); done = i + 1; } else { put([...e.results].slice(i).map(q => q[0].transcript).join(' '), false); break; } } };
+  ear.onerror = e => say({'not-allowed': 'The microphone is blocked. Allow it in the browser, then try again.', 'audio-capture': 'No microphone found.', 'network': 'Speaking needs the internet. Check your connection.', 'no-speech': 'Nothing was heard. Try again.', 'language-not-supported': 'This browser cannot listen in this language.'}[e.error] || 'Listening stopped.'); ear.onend = () => { ear = null; $('talk').setAttribute('aria-pressed', 'false'); $('talk').textContent = 'Speak to type'; };
+  try { ear.start(); $('talk').setAttribute('aria-pressed', 'true'); $('talk').textContent = 'Listening, press to stop'; } catch { ear = null; say('Listening could not start. Try again.'); }
+}
+
+/* Text to lines of pieces, ready for the preview and for a new Word file */
+function build(raw, o, mode) { return digits(Lipi.hinglish(o.fix(Lipi.toUnicode(raw, mode)), o.hing), o.digits).split('\n').map(l => Lipi.split(l, o.to)); }
+const modeOf = (x, raw, o) => x?.clean && (raw === x.text || /[\u0900-\u097f]/.test(raw)) ? raw === x.text ? 'unicode' : 'auto' : o.from, countOf = l => l.flat().filter(s => s.shree).reduce((a, s) => a + s.uni.trim().split(/\s+/).length, 0);
+
+/* Many files */
+async function runBatch(o) {
+  const list = batch, readKey = [o.from, o.read, o.lang, o.clean, o.straight].join(), key = JSON.stringify([{...o, fix: 0}, jt.values().words, jt.values().find, jt.values().repl, jt.values().whole]); drawBatch();
+  for (const [i, x] of list.entries()) {
+    if (batch !== list) return; if (x.key === key) continue; x.busy = true; drawBatch(); jt.state('File ' + (i + 1) + ' of ' + list.length);
+    try { if (x.readKey !== readKey) { if (x.got?.user === undefined) x.got = await extract(x.file, o); x.readKey = readKey; } const g = x.got, user = g.user; x.error = ''; if (OFFICE[g.kind] && user === undefined) { const r = await OFFICE[g.kind](g.bytes, o); x.blob = r.blob; x.ext = g.kind; x.words = r.text.split(/\s+/).filter(w => /[\u0900-\u097f]/.test(w)).length; } else { const t = user ?? g.text, l = build(t, o, modeOf(g, t, o)); x.blob = await makeDocx(l, o); x.ext = 'docx'; x.words = countOf(l); } x.key = key; } catch (e) { x.error = e.message; x.blob = null; x.key = key; }
+    x.busy = false; drawBatch(); await new Promise(r => setTimeout(r));
+  }
+  const ok = list.filter(x => x.blob).length; jt.state(ok + ' of ' + list.length + ' files ready');
+}
+function drawBatch() { $('batch').innerHTML = '<p class="lead">' + batch.length + ' files into ' + NAMES[jt.values().to] + '</p><ul class="list">' + batch.map((x, i) => '<li class="' + (x.error ? 'bad' : '') + '"><span>' + esc(x.file.name) + '<small>' + esc(x.busy ? 'Working…' : x.error || (x.blob ? num(x.words) + ' Hindi words' + (x.got.doubts.length && x.got.user === undefined ? ', ' + x.got.doubts.length + ' unsure' : '') + (x.got.user !== undefined ? ', edited' : '') + ', saves as .' + x.ext : 'Waiting')) + '</small></span>' + (x.blob ? '<button type="button" data-i="' + i + '">Open</button>' : '') + '</li>').join('') + '</ul>'; }
+async function zipBatch(v) { const ok = batch.filter(x => x.blob); if (!ok.length) throw new Error('No file is ready to save.'); const used = new Set(), files = ok.map(x => { const b = base(x.file.name) + '-' + TAILS[v.to]; let n = b + '.' + x.ext, i = 2; while (used.has(n.toLowerCase())) n = b + '-' + i++ + '.' + x.ext; used.add(n.toLowerCase()); return {name: n, data: x.blob}; }); dl(await zipFiles(files), 'converted-' + TAILS[v.to] + '.zip'); if (ok.length < batch.length) say('Saved ' + ok.length + ' of ' + batch.length + ' files. The list shows why the rest were left out.'); }
+
+/* Is this font on the computer? Compares the width of some letters with two common fonts. */
+function hasFont(n) { const g = newCanvas(1, 1).getContext('2d'), w = f => { g.font = '60px ' + f; return g.measureText('mwHkgSA^_lWi').width; }; return ['monospace', 'serif'].some(b => Math.abs(w('"' + n.replace(/["\\]/g, '') + '",' + b) - w(b)) > .5); }
+const PREVIEW = {shree: 'ShreePreview', kruti: 'KrutiPreview'}, css = n => "'" + n.replace(/['"\\<>&;{}]/g, '') + "'";
+async function printText(v) {
+  const o = opts(v); if (batch && !shown) throw new Error('Open one file from the list to print it.'); if (o.to !== 'unicode' && !fontReady[o.to] && !hasFont(o.font)) throw new Error('Choose your ' + NAMES[o.to] + ' .ttf file under Fonts first. The print needs its letters.');
+  const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9px'; document.body.append(f); const d = f.contentDocument, hindi = (PREVIEW[o.to] ? PREVIEW[o.to] + ',' : '') + css(o.font) + ',"Nirmala UI","Noto Sans Devanagari"';
+  d.head.innerHTML = '<meta charset="utf-8"><style>@page{size:A4;margin:20mm}body{margin:0;color:#000;font:' + o.points + 'pt/1.5 ' + css(o.english) + ',Arial}p{margin:0 0 6pt;white-space:pre-wrap;overflow-wrap:anywhere;orphans:2;widows:2}span{font-family:' + hindi + ';font-size:' + o.points * o.scale / 100 + 'pt}</style>'; d.title = (source ? source.name : 'text') + '-' + TAILS[o.to]; d.body.innerHTML = lines.map(l => '<p>' + (l.map(s => s.shree ? '<span>' + esc(s.text) + '</span>' : esc(s.text)).join('') || '&nbsp;') + '</p>').join('');
+  for (const x of document.fonts) if (x.family === PREVIEW[o.to] && fontReady[o.to]) { const y = new f.contentWindow.FontFace(x.family, fontReady[o.to]); d.fonts.add(await y.load()); } await d.fonts.ready; const title = document.title; document.title = d.title; f.contentWindow.onafterprint = () => setTimeout(() => f.remove(), 500); f.contentWindow.focus(); f.contentWindow.print(); document.title = title;
+}
+
+JT({
+  family: 'text', title: 'Shree-Lipi Converter', sub: ['Shree-Lipi,', 'Kruti Dev and', 'Unicode Hindi'], go: 'Convert',
+  icon: '<path fill="#fff" d="M10 14h56v66H10z"/><text x="38" y="62" font-size="42" font-weight="700" text-anchor="middle" font-family="Nirmala UI,Noto Sans Devanagari,sans-serif" fill="var(--ink)">अ</text><path fill="var(--yellow)" d="M54 42h56v66H54z"/><text x="82" y="90" font-size="42" font-weight="700" text-anchor="middle" font-family="Nirmala UI,Noto Sans Devanagari,sans-serif" fill="var(--ink)">श्री</text><path fill="var(--coral)" d="M16 90h18V80l16 15-16 15v-10H16z"/>',
+  file: {accept: '.svg,.ai,.cdr,.eps,.lipi,.docx,.xlsx,.pptx,.doc,.xls,.ppt,.pdf,.txt,image/*', many: true, title: 'Add files', hint: 'Office, PDF, SVG, AI or photo', take},
+  stage: '<div class="panes" id="panes"><div class="pane" id="scan" hidden><b><span>Original page</span><span><button type="button" id="crop" aria-pressed="false" hidden>Crop</button> <button type="button" id="zoom" aria-pressed="false">Zoom</button></span></b><div id="pages" tabindex="0" aria-label="Original page"></div></div>' + pane('text', 'Your text, edit it here', SAMPLE) + '<div class="pane" id="out"><b><em id="made" style="font-style:normal">Shree-Lipi</em> <span id="count"></span></b><div id="result" tabindex="0" aria-label="Result"></div></div></div><div id="batch" hidden></div><button type="button" id="back" hidden>Back to all files</button>',
+  tools: [
+    ['Change into', SEG('to', [['shree', 'Shree-Lipi'], ['kruti', 'Kruti Dev'], ['unicode', 'Unicode']])],
+    ['Your text', SEL('from', 'What is it typed in?', [['auto', 'Find out by itself'], ['unicode', 'Unicode only'], ['kruti', 'All Kruti Dev'], ['shree', 'All Shree-Lipi']]), BTN('talk', 'Speak to type'), HINT('Files tell the key layout by the font name. Pasted Kruti Dev is guessed. For pasted Shree-Lipi, choose “All Shree-Lipi”.', 'note')],
+    ['Scans and photos', SEL('lang', 'Language on the page', [['hin', 'Hindi and English'], ['mar', 'Marathi and English'], ['san', 'Sanskrit and English']]), SEL('read', 'PDF pages', [['auto', 'Scan only if needed'], ['ocr', 'Always read the picture']]), CHK('clean', 'Clean paper, dark letters', true), CHK('straight', 'Straighten the page', true)],
+    ['Check the reading', SEG('view', [['text', 'Result'], ['scan', 'Page and text']]), '<div class="pair">' + BTN('next', 'Next unsure') + BTN('right', 'It is right') + '</div>', HINT('', 'checkhint')],
+    ['Hinglish and numbers', OPT('hing', [['keep', 'Leave as English letters'], ['known', 'Common Hinglish words to Hindi'], ['all', 'Every English word to Hindi letters']]), CHK('digits', 'Write 1 2 3 as १ २ ३', false)],
+    ['Correct words', AREA('words', 'My word list, one on each line', '', 3), HINT('Write it as wrong = right, for example रामपूर = रामपुर. Type in Unicode. The list is saved only on this device.'), TXT('find', 'Find', '', 'text', 'autocomplete="off"'), TXT('repl', 'Replace with', '', 'text', 'autocomplete="off"'), CHK('whole', 'Whole words only', true), HINT('', 'fixhint')],
+    ['Fonts', '<div id="box-shree">' + TXT('font', 'Shree-Lipi font name, as in Word', 'SHREE-DEV7-0709', 'text', 'maxlength="60" autocomplete="off" spellcheck="false"') + '</div><div id="box-kruti">' + TXT('kfont', 'Kruti Dev font name, as in Word', 'Kruti Dev 010', 'text', 'maxlength="60" autocomplete="off" spellcheck="false"') + '</div><div id="box-unicode">' + TXT('unifont', 'Hindi font', 'Nirmala UI', 'text', 'maxlength="60" autocomplete="off" spellcheck="false"') + '</div><div id="ttfbox"><label class="btn" style="display:grid;place-items:center;cursor:pointer">Show it with my font<input type="file" id="ttf" accept=".ttf" style="position:absolute;opacity:0;width:1px;height:1px"></label>' + HINT('', 'fonthint') + '</div>', TXT('english', 'Font for English', 'Arial', 'text', 'maxlength="60" autocomplete="off"'), R('scale', 'Hindi size', 70, 170, 120, '%', 5), R('points', 'Text size', 8, 28, 12, ' pt')]],
+  wait: 200,
+  sync(v) { for (const k of ['shree', 'kruti', 'unicode']) $('box-' + k).hidden = v.to !== k; $('ttfbox').hidden = v.to === 'unicode'; $('made').textContent = NAMES[v.to]; const many = batch && !shown; $('batch').hidden = !many; $('panes').hidden = !!many; $('back').hidden = !shown; $('menu').children[0].innerHTML = many ? 'All files <small>ZIP</small>' : intactNow() ? KIND[source.kind] + ' file <small>' + source.kind.toUpperCase() + '</small>' : 'Word file <small>DOCX</small>'; for (const i of [1, 2, 3]) $('menu').children[i].hidden = !!many; },
+  input(e, v) {
+    if (e.id === 'text') typed(); if (e.name === 'words') store(e.value); if (e.name === 'to') $('scale').value = e.value === 'unicode' ? 100 : 120;
+    if (e.name === 'view') { if (e.value === 'scan' && !canCompare()) { document.querySelector('input[name=view][value=text]').checked = true; say('Add a PDF or a photo first.'); } else compare(e.value === 'scan').catch(x => say(x.message)); }
+    if (READS.has(e.name) && source && !shown && (OFFICE[source.kind] ? e.name === 'from' : canCompare()) && (source.picture ? e.name !== 'from' && e.name !== 'read' : true)) { if (edited()) say('Your edits are kept. Add the file again to read it with this setting.'); else load(source.file).then(() => jt.changed(), x => say(x.message)); }
+  },
+  async make(v) {
+    const o = opts(v); if (batch && !shown) return runBatch(o); await loading; const raw = $('text').value; if (!raw.trim()) throw new Error('Add some text or a file first.'); Lipi.missing.clear();
+    lines = build(raw, o, modeOf(source, raw, o)); intact = intactNow(); const u = o.to === 'unicode', cls = o.to[0], fam = PREVIEW[o.to] + ',' + css(o.font) + ',Arial';
+    $('result').innerHTML = lines.map(l => l.map(s => !s.shree && !u ? esc(s.text) : u ? '<span class="u">' + esc(s.text) + '</span>' : '<span class="' + cls + '" lang="zxx" style="font-family:' + fam + '">' + esc(s.text) + '</span>').join('')).join('\n');
+    const n = countOf(lines); $('count').textContent = num(n) + (n === 1 ? ' Hindi word' : ' Hindi words'); jt.state(Lipi.missing.size && !u ? 'Not in font: ' + [...Lipi.missing].join(' ') : num(n) + ' Hindi words'); $('fixhint').textContent = v.find.trim() || v.words.trim() ? o.fix.count + (o.fix.count === 1 ? ' word changed.' : ' words changed.') : 'Changes show in the result. Your file keeps its layout.';
+    if (!u) $('fonthint').textContent = fontReady[o.to] ? 'The preview uses your font file.' : hasFont(o.font) ? 'The preview uses the font on this computer.' : 'Codes like “^maV” in the preview are normal until you choose your .ttf file here. It stays on this device.';
+  },
+  ready() {
+    const t = $('text'), w = document.createElement('div'), m = document.createElement('div'); w.className = 'ink'; m.id = 'marks'; m.setAttribute('aria-hidden', 'true'); t.replaceWith(w); w.append(m, t); t.onscroll = () => { m.scrollTop = t.scrollTop; }; $('words').value = store(); $('words').placeholder = 'रामपूर = रामपुर'; paint(); cropper();
+    $('next').onclick = () => goTo(current + 1); $('right').onclick = () => { const i = current; doubts.splice(i, 1); current = -1; if (doubts.length) goTo(i); else { paint(); box(); } }; $('talk').onclick = listen; $('zoom').onclick = e => { e.target.setAttribute('aria-pressed', $('pages').classList.toggle('big')); box(); };
+    $('crop').onclick = e => { if (source.whole) return load(source.whole).then(() => jt.changed(), x => say(x.message)); const on = $('pages').classList.toggle('crop'); e.target.setAttribute('aria-pressed', on); if (on) say('Drag a box around the part to read.'); };
+    $('batch').onclick = e => { const b = e.target.closest('button'); if (!b) return; shown = batch[b.dataset.i]; const g = shown.got; show({...g, text: g.user ?? g.text, doubts: g.user === undefined ? g.doubts : [], orig: g}); jt.changed(); };
+    $('back').onclick = () => { stopEar(); const g = shown.got; if (edited()) { g.user = $('text').value; shown.key = ''; } shown = null; source = null; compare(false); document.querySelector('input[name=view][value=text]').checked = true; jt.changed(); };
+    $('ttf').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; try { const r = await loadFont(f), k = Lipi.isKruti(r.name) ? 'kruti' : 'shree'; fontReady[k] = r.bytes; $(k === 'kruti' ? 'kfont' : 'font').value = r.name || $(k === 'kruti' ? 'kfont' : 'font').value; if (!Lipi.isKruti(r.name) && !Lipi.isShree(r.name)) say('This does not look like a Shree-Lipi or Kruti Dev font. The letters may be wrong.'); else if (k !== jt.values().to) say('This is a ' + NAMES[k] + ' font. Choose ' + NAMES[k] + ' at the top to see it.'); jt.changed(); } catch (x) { say(x.message); } };
+  },
+  reset() { $('words').value = store(); stopEar(); if (batch && !shown) return; show(source ? source : {text: SAMPLE, doubts: [], pages: [], note: 'Files tell the key layout by the font name. Pasted Kruti Dev is guessed. For pasted Shree-Lipi, choose “All Shree-Lipi”.', kind: 'sample', name: 'text'}); if (source.kind === 'sample') source = null; compare(false); },
+  save: [
+    ['Word file', 'DOCX', async v => { if (batch && !shown) return zipBatch(v); const o = opts(v), k = intact && source.kind; dl(k ? (await OFFICE[k](source.bytes, o)).blob : await makeDocx(lines, o), (source ? source.name : 'text') + '-' + TAILS[v.to] + '.' + (k || 'docx')); }],
+    ['Print or PDF', 'A4', printText],
+    ['Copy for Word', '', async v => {
+      const o = opts(v), html = lines.map(l => '<p style="margin:0 0 6pt">' + (l.map(s => '<span style="font-family:' + css(s.shree ? o.font : o.english) + ';font-size:' + (o.points * (s.shree ? o.scale / 100 : 1)).toFixed(1) + 'pt;white-space:pre-wrap">' + esc(s.text) + '</span>').join('') || '&nbsp;') + '</p>').join(''), text = lines.map(l => l.map(s => s.text).join('')).join('\n');
+      try { await navigator.clipboard.write([new ClipboardItem({'text/html': new Blob([html], {type: 'text/html'}), 'text/plain': new Blob([text], {type: 'text/plain'})})]); say('Copied with its fonts'); } catch { await copy(text); } }],
+    ['Plain text', 'TXT', v => { const t = lines.map(l => l.map(s => s.text).join('')).join('\r\n'), u = v.to === 'unicode'; dl(new Blob([u ? '\ufeff' + t : Lipi.ansi(t)], {type: 'text/plain'}), (source ? source.name : 'text') + '-' + TAILS[v.to] + '.txt'); }]]
+});
+function intactNow() { return !!(source && OFFICE[source.kind] && !edited() && shown?.got.user === undefined); }

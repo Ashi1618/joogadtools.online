@@ -1,0 +1,6 @@
+/* JoogadTools 1.0.0 */
+.show{position:absolute;inset:0;overflow:auto;display:flex;flex-wrap:wrap;gap:20px;align-content:safe center;justify-content:center;padding:20px}
+.frame .show canvas{position:static;display:block;width:auto;height:auto;max-width:100%;border:1px solid var(--line);background:#fff}
+.frame .show.one canvas{max-height:calc(100vh - 190px)}
+.frame .show.many canvas{width:min(220px,44%)}
+.frame .show.page canvas{width:min(620px,100%)}

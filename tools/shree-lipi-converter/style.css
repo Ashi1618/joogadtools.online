@@ -1,0 +1,14 @@
+/* JoogadTools 1.0.0 */
+#text,#marks{font:500 18px/1.6 "Familjen Grotesk","Nirmala UI","Noto Sans Devanagari",sans-serif;padding:8px 18px 16px;white-space:pre-wrap;overflow-wrap:anywhere;scrollbar-gutter:stable}
+.ink{flex:1;min-height:0;position:relative;display:flex}.ink textarea{position:relative;width:100%}#marks{position:absolute;inset:0;overflow:hidden;color:transparent;pointer-events:none}
+#marks mark{background:#ffdf4d;color:transparent;border-radius:3px;box-shadow:0 0 0 2px #ffdf4d}#marks mark.on{background:#ffb07a;box-shadow:0 0 0 2px #ffb07a}
+#result{flex:1;min-height:0;overflow:auto;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere;font:18px/1.6 Arial,sans-serif;background:#fff;color:#111}
+#result .s,#result .k{font-size:1.25em;line-height:1.5}#result .u{font-family:"Nirmala UI","Noto Sans Devanagari",sans-serif}
+.panes.scan{grid-template:minmax(0,1fr)/minmax(0,1.1fr) minmax(0,1fr)}.panes.scan #scan{border-right:1px solid var(--line)}.panes.scan .pane+.pane{border-top:0}.panes.scan #out{display:none}
+#scan{background:var(--tint)}#scan>b{padding-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}#scan>b button{min-height:32px;padding:0 10px;border:1px solid var(--ink);border-radius:6px;background:#fff;font-weight:600;font-size:14px}#scan>b button[aria-pressed=true]{background:var(--ink);color:#fff}
+#pages{flex:1;min-height:0;overflow:auto;padding:0 12px 12px}#pages figure{position:relative;margin:0 0 12px;border:1px solid var(--edge);background:#fff}#pages.big figure{width:200%}#pages img{display:block;width:100%;height:auto;user-select:none}#pages.crop figure{cursor:crosshair;touch-action:none}
+#pages i{position:absolute;border:3px solid #e2571e;border-radius:4px;pointer-events:none}#pages i.cut{border:2px dashed var(--ink);background:#ffffff40}
+#batch{position:absolute;inset:0;overflow:auto;background:#fff;padding:16px 20px}#batch .list button{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--ink);border-radius:6px;background:#fff;font-weight:600}#batch .list span{flex:1}#batch small{display:block;font-size:15px;color:var(--soft)}#batch .bad small{color:#a3180c}
+#back{position:absolute;right:10px;top:6px;z-index:2;min-height:34px;padding:0 12px;border:1px solid var(--ink);border-radius:6px;background:#fff;font-weight:600;font-size:15px}
+#talk[aria-pressed=true]{background:var(--ink);color:#fff}
+@media(max-width:700px){.panes.scan{grid-template:minmax(0,1fr) minmax(0,1fr)/minmax(0,1fr)}.panes.scan #scan{border-right:0;border-bottom:1px solid var(--line)}}
